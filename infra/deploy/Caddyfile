@@ -1,0 +1,32 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$WEB_DOMAIN} {
+	encode gzip
+
+	# Websockets (the live desk) pass through reverse_proxy. The prefix is kept because devices sign the full path.
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle /bot/* {
+		reverse_proxy bot:8080
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}
+
+{$ADMIN_DOMAIN} {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy admin:3001
+	}
+}

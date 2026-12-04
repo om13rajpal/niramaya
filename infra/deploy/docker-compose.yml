@@ -1,0 +1,53 @@
+# Postgres and pgvector (Supabase), Neo4j (Aura) and files (Supabase Storage) are external: see the parameters in /niramaya.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    mem_limit: 48m
+    ports: ["80:80", "443:443"]
+    environment:
+      WEB_DOMAIN: ${WEB_DOMAIN}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+
+  api:
+    profiles: ["api"]
+    image: ${REGISTRY}/niramaya-api:latest
+    restart: unless-stopped
+    mem_limit: 420m
+    env_file: .env
+
+  web:
+    profiles: ["web"]
+    image: ${REGISTRY}/niramaya-web:latest
+    restart: unless-stopped
+    mem_limit: 140m
+    environment:
+      NODE_OPTIONS: --max-old-space-size=100
+
+  admin:
+    profiles: ["admin"]
+    image: ${REGISTRY}/niramaya-admin:latest
+    restart: unless-stopped
+    mem_limit: 140m
+    environment:
+      NODE_OPTIONS: --max-old-space-size=100
+
+  bot:
+    profiles: ["bot"]
+    image: ${REGISTRY}/niramaya-bot:latest
+    restart: unless-stopped
+    mem_limit: 110m
+    env_file: .env
+    environment:
+      NODE_OPTIONS: --max-old-space-size=80
+      API_BASE_URL: http://api:8000
+      TELEGRAM_WEBHOOK_URL: https://${WEB_DOMAIN}/bot/webhook
+      BOT_MODE: webhook
+      PORT: "8080"
+
+volumes:
+  caddy_data:
